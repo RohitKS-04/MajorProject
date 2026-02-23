@@ -1,0 +1,54 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.conda/
+*.conda
+
+# Runtime data (mounted as volumes at container start)
+data/
+
+# Large model files — baked in via volume mounts, not image
+# KEEP models/lstm/ because docker-compose bind-mounts it, docker build
+# layer does not include it (it's excluded here).
+# The actual LSTM .keras / tokenizer / pkl are checked in OR bind-mounted.
+models/llm/
+models/whisperFineTune/
+
+# Experiment artefacts — not needed at inference time
+experiments/
+
+# IDE and OS
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Docker metadata — not needed inside image
+Dockerfile
+.dockerignore
+
+# Secrets — NEVER copy into image
+.env
+*.env
+
+# Test artefacts
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Documentation
+*.md

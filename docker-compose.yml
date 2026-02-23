@@ -1,0 +1,93 @@
+# =============================================================================
+# Medical Project — Docker Compose
+#
+# Services:
+#   backend   — FastAPI (Python 3.11, port 8000)
+#   frontend  — React/Vite (port 5173 → 80)
+#
+# Usage:
+#   docker compose up --build            # first run / after code changes
+#   docker compose up                    # subsequent runs (no rebuild)
+#   docker compose down                  # stop all
+#   docker compose logs -f backend       # tail backend logs
+#
+# All configuration lives in .env (copy from .env.example and fill in values).
+# No manual Modal CLI steps required — bootstrap_modal.py handles everything.
+# =============================================================================
+
+version: "3.9"
+
+services:
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Backend — FastAPI
+  # ─────────────────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: medical_backend
+    restart: unless-stopped
+
+    # All env vars come from .env at the project root
+    env_file:
+      - .env
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      # LSTM model artifacts (read-only — baked in at build or bind-mounted)
+      - ./backend/models/lstm:/app/models/lstm:ro
+      # LoRA adapter (bind-mount if you have it locally)
+      # - ./backend/models/llm/lora:/app/models/llm/lora:ro
+      # Runtime data directory (writable)
+      - backend_data:/app/data
+
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+    networks:
+      - medical_net
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Frontend — React / Vite
+  # ─────────────────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: medical_frontend
+    restart: unless-stopped
+
+    ports:
+      - "5173:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    environment:
+      # The frontend proxies /api → backend container via nginx
+      - VITE_API_BASE_URL=http://backend:8000
+
+    networks:
+      - medical_net
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Named volumes
+# ─────────────────────────────────────────────────────────────────────────────
+volumes:
+  backend_data:
+    driver: local
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Networks
+# ─────────────────────────────────────────────────────────────────────────────
+networks:
+  medical_net:
+    driver: bridge

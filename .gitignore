@@ -1,0 +1,71 @@
+# =============================================================================
+# .gitignore — medical_project
+# =============================================================================
+
+# ── Secrets (NEVER commit) ────────────────────────────────────────────────────
+.env
+backend/.env
+!.env.example
+!backend/.env.example
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# ── Node / Frontend ───────────────────────────────────────────────────────────
+node_modules/
+dist/
+dist-ssr/
+build/
+.next/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Large model weights (use volume mounts, not git) ─────────────────────────
+# LSTM artifacts
+backend/models/lstm/*.keras
+backend/models/lstm/tokenizer.json
+backend/models/lstm/label_encoder.pkl
+
+# LLM — entire folder (weights, checkpoints, test scripts, empty dirs)
+backend/models/llm/
+
+# Whisper fine-tune checkpoints (large binary)
+backend/models/whisperFineTune/
+
+# ── Training experiments ──────────────────────────────────────────────────────
+backend/experiments/
+
+# ── Dead / one-off scripts (superseded) ──────────────────────────────────────
+start-app.ps1
+
+# ── Runtime data (generated at container boot) ────────────────────────────────
+backend/data/
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── IDEs ──────────────────────────────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
